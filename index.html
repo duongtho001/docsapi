@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flow AI API — Tài liệu tích hợp</title>
+<meta name="description" content="API tạo ảnh và video AI chất lượng cao. Tích hợp dễ dàng với JavaScript, Python.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="hero">
+  <h1>Flow AI API</h1>
+  <p>Tạo ảnh & video AI chất lượng cao — tích hợp chỉ vài dòng code</p>
+  <div class="badge-v">v3.0 — T2I · R2I · T2V · I2V · R2V</div>
+  <div class="config-box">
+    <label>🌐 API Endpoint (admin cung cấp)</label>
+    <input type="text" id="apiUrl" placeholder="https://your-api-endpoint.com" oninput="fillUrls()">
+    <label>🔑 API Key (admin cung cấp)</label>
+    <input type="text" id="apiKey" placeholder="fv_xxxxxxxxxxxx">
+  </div>
+</div>
+
+<div class="nav">
+  <a href="#pricing" class="active">💰 Bảng giá</a>
+  <a href="#quickstart">🚀 Bắt đầu</a>
+  <a href="#endpoints">📡 Endpoints</a>
+  <a href="#display">🖥️ Hiển thị</a>
+  <a href="#examples">💡 Code mẫu</a>
+  <a href="#errors">⚠️ Xử lý lỗi</a>
+</div>
+
+<div class="container">
+
+<!-- PRICING -->
+<h2 id="pricing">💰 Bảng Giá Tạo Ảnh AI</h2>
+
+<table>
+<tr><th>Chất lượng</th><th>Giá / ảnh</th></tr>
+<tr><td>Ảnh 1K</td><td><strong>100₫</strong></td></tr>
+<tr><td>Ảnh 2K — 4K (upscale)</td><td><strong>150₫</strong></td></tr>
+</table>
+
+<div class="pricing">
+  <div class="plan">
+    <h4>📦 Gói 1 — Nạp theo SL</h4>
+    <div class="price">100₫<small>/ảnh</small></div>
+    <ul>
+      <li>Nạp tối thiểu 500 ảnh</li>
+      <li>3 luồng mặc định</li>
+      <li>Dùng đến khi hết</li>
+      <li>Không giới hạn ngày</li>
+    </ul>
+  </div>
+  <div class="plan hot">
+    <h4>⭐ Gói 2 — Tháng 5M</h4>
+    <div class="price">5M₫<small>/tháng</small></div>
+    <ul>
+      <li>3 luồng mặc định</li>
+      <li>Max 3.000 ảnh/ngày</li>
+      <li>Reset mỗi ngày</li>
+      <li>Hoàn tiền 70% còn lại</li>
+    </ul>
+  </div>
+  <div class="plan">
+    <h4>🚀 Gói 3 — Không giới hạn/ngày</h4>
+    <div class="price">5M₫<small>/gói</small></div>
+    <ul>
+      <li>3 luồng mặc định</li>
+      <li>Tạo đến khi hết 5M</li>
+      <li>Không giới hạn SL/ngày</li>
+      <li>Phù hợp chạy bulk</li>
+    </ul>
+  </div>
+  <div class="plan">
+    <h4>⚡ Gói 4 — Turbo 6 luồng</h4>
+    <div class="price">200₫<small>/ảnh</small></div>
+    <ul>
+      <li><strong>6 luồng</strong> — nhanh gấp đôi</li>
+      <li>Min nạp 5M</li>
+      <li>Tùy chọn SL theo 3 gói trên</li>
+      <li>Ưu tiên xử lý</li>
+    </ul>
+  </div>
+</div>
+
+<div class="note">
+  <strong>🎬 Video AI:</strong> Liên hệ trực tiếp để báo giá theo nhu cầu.
+</div>
+<div class="note ok">
+  <strong>📞 Liên hệ:</strong> Zalo <strong>Đường Thọ — 0934415387</strong>
+</div>
+
+<!-- QUICKSTART -->
+<h2 id="quickstart">🚀 Bắt đầu nhanh</h2>
+
+<div class="note">
+  <strong>🔑 Xác thực:</strong> Mọi request cần header <code>X-API-Key: YOUR_KEY</code>. Base URL: <code>/public/api/v1/</code>
+</div>
+
+<h3>Bước 1: Tạo ảnh</h3>
+<pre><code>curl -X POST <span class="u"></span>/public/api/v1/text-to-image \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: <span class="k"></span>" \
+  -d '{"prompts": ["A cute cat sleeping"], "upscale_quality": "4K"}'
+
+# → {"job_id": "gw-abc123", "status": "queued"}</code></pre>
+
+<h3>Bước 2: Kiểm tra trạng thái (polling mỗi 3-5s)</h3>
+<pre><code>curl -H "X-API-Key: <span class="k"></span>" \
+  <span class="u"></span>/public/api/v1/jobs/{job_id}
+
+# → {"status": "completed", "progress": 100}</code></pre>
+
+<h3>Bước 3: Download kết quả</h3>
+<pre><code># Download ảnh
+curl -H "X-API-Key: <span class="k"></span>" -o output.png \
+  <span class="u"></span>/public/api/v1/jobs/{job_id}/image
+
+# Download video
+curl -H "X-API-Key: <span class="k"></span>" -o output.mp4 \
+  <span class="u"></span>/public/api/v1/jobs/{job_id}/video</code></pre>
+
+<h3>Bước 4: Xem thư viện</h3>
+<pre><code>curl -H "X-API-Key: <span class="k"></span>" <span class="u"></span>/public/api/v1/my-library
+curl -H "X-API-Key: <span class="k"></span>" <span class="u"></span>/public/api/v1/my-jobs
+curl -H "X-API-Key: <span class="k"></span>" <span class="u"></span>/public/api/v1/usage</code></pre>
+
+
+<!-- ENDPOINTS -->
+<h2 id="endpoints">📡 Tất cả Endpoints</h2>
+
+<h3>📤 Upload ảnh</h3>
+<div class="endpoint">
+  <span class="method post">POST</span>
+  <span class="path">/public/api/v1/upload-image</span>
+  <span class="tag">MULTIPART</span>
+</div>
+<p>Upload ảnh jpg/png/webp (max 20MB). Trả về <code>path</code> dùng cho R2I, I2V, R2V.</p>
+
+<h3>🎨 Text → Image (T2I)</h3>
+<div class="endpoint">
+  <span class="method post">POST</span>
+  <span class="path">/public/api/v1/text-to-image</span>
+</div>
+<table>
+<tr><th>Param</th><th>Type</th><th>Default</th><th>Mô tả</th></tr>
+<tr><td><code>prompts</code></td><td>string[]</td><td>required</td><td>Mảng prompt, mỗi item = 1 ảnh</td></tr>
+<tr><td><code>aspect_ratio</code></td><td>string</td><td>"1:1"</td><td>1:1 / 16:9 / 9:16 / 4:3 / 3:4</td></tr>
+<tr><td><code>upscale_quality</code></td><td>string</td><td>"Không"</td><td>Không / 2K / 4K</td></tr>
+<tr><td><code>num_images</code></td><td>int</td><td>1</td><td>1-4 ảnh mỗi prompt</td></tr>
+</table>
+
+<h3>🖼️ Reference → Image (R2I)</h3>
+<div class="endpoint">
+  <span class="method post">POST</span>
+  <span class="path">/public/api/v1/reference-to-image</span>
+</div>
+<table>
+<tr><th>Param</th><th>Type</th><th>Mô tả</th></tr>
+<tr><td><code>prompts</code></td><td>string[]</td><td>Mô tả ảnh muốn tạo</td></tr>
+<tr><td><code>reference_images</code></td><td>string[]</td><td>Đường dẫn ảnh tham chiếu (từ upload)</td></tr>
+<tr><td><code>upscale_quality</code></td><td>string</td><td>Không / 2K / 4K</td></tr>
+</table>
+
+<h3>🎬 Text → Video (T2V)</h3>
+<div class="endpoint">
+  <span class="method post">POST</span>
+  <span class="path">/public/api/v1/text-to-video</span>
+</div>
+<table>
+<tr><th>Param</th><th>Type</th><th>Default</th><th>Mô tả</th></tr>
+<tr><td><code>prompts</code></td><td>string[]</td><td>required</td><td>Mô tả video</td></tr>
+<tr><td><code>aspect_ratio</code></td><td>string</td><td>"16:9"</td><td>16:9 / 9:16 / 1:1</td></tr>
+<tr><td><code>model_tier</code></td><td>string</td><td>"VEO_FLOW"</td><td>Xem bảng model bên dưới</td></tr>
+<tr><td><code>video_length_seconds</code></td><td>int</td><td>8</td><td>6 / 8 / 10 giây</td></tr>
+</table>
+
+<h3>📸 Image → Video (I2V)</h3>
+<div class="endpoint">
+  <span class="method post">POST</span>
+  <span class="path">/public/api/v1/image-to-video</span>
+</div>
+<table>
+<tr><th>Param</th><th>Type</th><th>Mô tả</th></tr>
+<tr><td><code>items</code></td><td>object[]</td><td><code>[{image_path, prompt}]</code></td></tr>
+<tr><td><code>aspect_ratio</code></td><td>string</td><td>16:9 / 9:16 / 1:1</td></tr>
+<tr><td><code>model_tier</code></td><td>string</td><td>VEO_FLOW / VEO_3_1_FAST / VEO_3_1_FAST_ULTRA</td></tr>
+</table>
+
+<h3>🎭 Multi-Reference → Video (R2V)</h3>
+<div class="endpoint">
+  <span class="method post">POST</span>
+  <span class="path">/public/api/v1/multi-ref-video</span>
+</div>
+<table>
+<tr><th>Param</th><th>Type</th><th>Mô tả</th></tr>
+<tr><td><code>items</code></td><td>object[]</td><td><code>[{image_paths: [...], prompt}]</code></td></tr>
+<tr><td><code>voice</code></td><td>string</td><td>Giọng: achernar, charon, algieba, alnilam...</td></tr>
+</table>
+
+<h3>🔄 Polling & Download</h3>
+<div class="endpoint"><span class="method get">GET</span><span class="path">/public/api/v1/jobs/{job_id}</span></div>
+<div class="endpoint"><span class="method get">GET</span><span class="path">/public/api/v1/jobs/{job_id}/image?index=0</span></div>
+<div class="endpoint"><span class="method get">GET</span><span class="path">/public/api/v1/jobs/{job_id}/video?index=0</span></div>
+
+<h3>📚 Thư viện & Usage</h3>
+<div class="endpoint"><span class="method get">GET</span><span class="path">/public/api/v1/my-library</span></div>
+<div class="endpoint"><span class="method get">GET</span><span class="path">/public/api/v1/my-jobs</span></div>
+<div class="endpoint"><span class="method get">GET</span><span class="path">/public/api/v1/usage</span></div>
+
+<h3>📐 Chọn Aspect Ratio</h3>
+<table>
+<tr><th>Ratio</th><th>Phù hợp</th></tr>
+<tr><td><code>1:1</code></td><td>Instagram, avatar, thumbnail</td></tr>
+<tr><td><code>16:9</code></td><td>YouTube, banner, website</td></tr>
+<tr><td><code>9:16</code></td><td>TikTok, Reels, Shorts</td></tr>
+<tr><td><code>4:3</code></td><td>Slide, blog</td></tr>
+<tr><td><code>3:4</code></td><td>Pinterest, portrait</td></tr>
+</table>
+
+<h3>🎬 Video Models</h3>
+<table>
+<tr><th>Model</th><th>Tốc độ</th><th>Chất lượng</th><th>Khuyên dùng</th></tr>
+<tr><td><code>VEO_3_1_FAST</code></td><td>~40s</td><td>⭐⭐</td><td>Test nhanh</td></tr>
+<tr><td><code>VEO_FLOW</code></td><td>~60s</td><td>⭐⭐⭐</td><td>Mặc định ✓</td></tr>
+<tr><td><code>VEO_3_1_FAST_ULTRA</code></td><td>~90s</td><td>⭐⭐⭐⭐</td><td>Production</td></tr>
+<tr><td><code>VEO_3_1_LITE_FREE</code></td><td>~60s</td><td>⭐</td><td>Miễn phí</td></tr>
+</table>
+
+
+<!-- DISPLAY -->
+<h2 id="display">🖥️ Hiển thị Ảnh/Video trên Website</h2>
+
+<div class="note warn">
+  <strong>⚠️ Lưu ý:</strong> URL download cần header <code>X-API-Key</code>, không dùng trực tiếp trong <code>&lt;img src&gt;</code>. Dùng 1 trong 3 cách dưới đây.
+</div>
+
+<h3>Cách 1: Tải về server rồi serve (Khuyên dùng ✅)</h3>
+<pre><code>// Node.js — download & lưu file
+const resp = await axios.get(
+  `${API}/public/api/v1/jobs/${jobId}/image`,
+  { headers: {'X-API-Key': KEY}, responseType: 'arraybuffer' }
+);
+fs.writeFileSync(`./public/media/${jobId}.png`, resp.data);
+// Frontend: &lt;img src="/media/gw-abc123.png"&gt;</code></pre>
+
+<h3>Cách 2: Proxy real-time qua Express</h3>
+<pre><code>app.get('/media/:type/:jobId', async (req, res) => {
+  const {type, jobId} = req.params;
+  const ep = type === 'video' ? 'video' : 'image';
+  const r = await axios.get(
+    `${API}/public/api/v1/jobs/${jobId}/${ep}`,
+    {headers: {'X-API-Key': KEY}, responseType: 'stream'}
+  );
+  res.set('Content-Type', type==='video'?'video/mp4':'image/png');
+  r.data.pipe(res);
+});
+// Frontend: &lt;img src="/media/image/gw-abc123"&gt;</code></pre>
+
+<h3>Cách 3: Blob URL (Client-side, không cần backend)</h3>
+<pre><code>async function showMedia(jobId, el, type='image') {
+  const r = await fetch(
+    `${API}/public/api/v1/jobs/${jobId}/${type}`,
+    {headers: {'X-API-Key': KEY}}
+  );
+  el.src = URL.createObjectURL(await r.blob());
+}
+// &lt;img id="img1"&gt; → showMedia("gw-abc123", img1)
+// &lt;video id="vid1" controls&gt; → showMedia("gw-abc123", vid1, "video")</code></pre>
+
+<div class="note ok">
+  <strong>💡 Gợi ý:</strong><br>
+  • E-commerce: T2I 1:1 + 4K upscale<br>
+  • Social: T2V 9:16 (Reels/Shorts)<br>
+  • Website: T2I 16:9 (banner) + T2V 16:9 (hero)<br>
+  • Quảng cáo: R2I → I2V (ảnh sản phẩm → video)
+</div>
+
+
+<!-- EXAMPLES -->
+<h2 id="examples">💡 Code mẫu hoàn chỉnh</h2>
+
+<h3>JavaScript</h3>
+<pre><code>const API = "<span class='u'></span>";
+const KEY = "<span class='k'></span>";
+const H = {"Content-Type":"application/json","X-API-Key":KEY};
+
+async function waitJob(id) {
+  while(true) {
+    const j = await(await fetch(`${API}/public/api/v1/jobs/${id}`,
+      {headers:{"X-API-Key":KEY}})).json();
+    if(j.status==="completed") return j;
+    if(j.status==="failed") throw new Error(j.error);
+    await new Promise(r=>setTimeout(r,3000));
+  }
+}
+
+// Tạo ảnh 4K
+async function createImage(prompt) {
+  const r = await fetch(`${API}/public/api/v1/text-to-image`,
+    {method:"POST", headers:H,
+     body:JSON.stringify({prompts:[prompt],upscale_quality:"4K"})});
+  const {job_id} = await r.json();
+  await waitJob(job_id);
+  return `${API}/public/api/v1/jobs/${job_id}/image`;
+}
+
+// Ảnh → Video
+async function imgToVideo(file, prompt) {
+  const fd = new FormData(); fd.append("file", file);
+  const up = await(await fetch(`${API}/public/api/v1/upload-image`,
+    {method:"POST",body:fd,headers:{"X-API-Key":KEY}})).json();
+  const r = await fetch(`${API}/public/api/v1/image-to-video`,
+    {method:"POST", headers:H,
+     body:JSON.stringify({items:[{image_path:up.path,prompt}]})});
+  const {job_id} = await r.json();
+  await waitJob(job_id);
+  return `${API}/public/api/v1/jobs/${job_id}/video`;
+}</code></pre>
+
+<h3>Python</h3>
+<pre><code>import requests, time
+
+API = "<span class='u'></span>"
+KEY = "<span class='k'></span>"
+H = {"X-API-Key": KEY}
+
+def wait_job(job_id, timeout=600):
+    t = time.time()
+    while time.time()-t < timeout:
+        j = requests.get(f"{API}/public/api/v1/jobs/{job_id}", headers=H).json()
+        print(f"  {j['status']} — {j.get('progress',0)}%")
+        if j["status"]=="completed": return j
+        if j["status"]=="failed": raise Exception(j.get("error"))
+        time.sleep(5)
+
+def create_image(prompt):
+    j = requests.post(f"{API}/public/api/v1/text-to-image",
+        json={"prompts":[prompt],"upscale_quality":"4K"},
+        headers={**H,"Content-Type":"application/json"}).json()
+    wait_job(j["job_id"])
+    img = requests.get(f"{API}/public/api/v1/jobs/{j['job_id']}/image", headers=H)
+    open(f"img_{j['job_id'][:8]}.png","wb").write(img.content)
+
+create_image("Một chú mèo cam ngồi bệ cửa sổ")</code></pre>
+
+
+<!-- ERRORS -->
+<h2 id="errors">⚠️ Xử lý lỗi</h2>
+<table>
+<tr><th>HTTP</th><th>Nguyên nhân</th><th>Xử lý</th></tr>
+<tr><td><code>403</code></td><td>API key sai/bị tắt</td><td>Kiểm tra key, liên hệ admin</td></tr>
+<tr><td><code>402</code></td><td>Hết credits</td><td><code>/usage</code> kiểm tra, nạp thêm</td></tr>
+<tr><td><code>429</code></td><td>Vượt giới hạn/ngày</td><td>Chờ ngày mai hoặc nâng gói</td></tr>
+<tr><td><code>404</code></td><td>Job chưa xong</td><td>Đợi polling completed rồi download</td></tr>
+</table>
+
+<div class="note">
+  <strong>⏱️ Thời gian xử lý:</strong> Ảnh ~30s · Ảnh 4K ~60s · Video ~60-120s. Polling mỗi 3-5 giây.
+</div>
+
+<div class="flow-box">┌─────────────────────────────────────────────────┐
+│  1. POST /text-to-image → job_id                │
+│  2. GET  /jobs/{id} (poll mỗi 3s)               │
+│  3. GET  /jobs/{id}/image → binary PNG           │
+│  4. Serve file hoặc Blob URL → &lt;img&gt;            │
+│  5. GET  /my-library → xem lại tất cả           │
+└─────────────────────────────────────────────────┘</div>
+
+<div style="text-align:center;margin-top:48px;padding:24px;color:var(--text2);font-size:13px">
+  <strong>Flow AI API</strong> · Powered by Google Veo & Imagen<br>
+  Liên hệ: Zalo <strong>Đường Thọ — 0934415387</strong>
+</div>
+
+</div>
+
+<script>
+function fillUrls(){
+  const u=document.getElementById('apiUrl').value.replace(/\/+$/,'');
+  const k=document.getElementById('apiKey').value.trim()||'YOUR_KEY';
+  document.querySelectorAll('.u').forEach(e=>e.textContent=u||'https://your-api.com');
+  document.querySelectorAll('.k').forEach(e=>e.textContent=k);
+}
+fillUrls();
+document.getElementById('apiKey').addEventListener('input',fillUrls);
+// Nav active
+document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>{
+  document.querySelectorAll('.nav a').forEach(x=>x.classList.remove('active'));
+  a.classList.add('active');
+}));
+// Copy buttons
+document.querySelectorAll('pre').forEach(pre=>{
+  const b=document.createElement('button');
+  b.textContent='Copy';
+  b.style.cssText='position:absolute;top:8px;right:8px;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);cursor:pointer;font-size:12px';
+  b.onclick=()=>{navigator.clipboard.writeText(pre.querySelector('code').textContent);b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',1500)};
+  pre.appendChild(b);
+});
+</script>
+</body>
+</html>
